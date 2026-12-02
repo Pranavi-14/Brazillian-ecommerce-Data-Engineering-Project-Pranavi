@@ -1,5 +1,25 @@
 # End-to-End Brazilian E-Commerce Data Engineering & Analytics Platform
 
+
+## 📑 Table of Contents
+
+1. [Project Overview](#1-project-overview)
+2. [Business Context & Project Objective](#2-business-context--project-objective)
+3. [Architecture](#3-architecture)
+4. [Technology Stack](#4-technology-stack)
+5. [Key Implementations](#5-key-implementations)
+   - [Data Ingestion](#data-ingestion)
+   - [Bronze Layer](#bronze-layer)
+   - [Silver Layer](#silver-layer)
+   - [Gold Layer](#gold-layer)
+   - [Reporting](#reporting)
+6. [Repository Structure](#6-repository-structure)
+7. [Execution Flow](#7-execution-flow)
+8. [Evidence & Validation](#8-evidence--validation)
+9. [Project Scope & Reproducibility](#9-project-scope--reproducibility)
+10. [Dataset Source](#10-dataset-source)
+
+
 ## 1. Project Overview
 
 This project demonstrates an end-to-end data engineering pipeline built using Azure Data Factory, Azure Data Lake Storage, Azure Databricks, Delta Lake and Power BI.
@@ -23,6 +43,85 @@ The objective of this project is to build a data engineering workflow that:
 - Provides analytical views and Power BI visualisations.
 
 ## 3. Architecture
+
+The following diagram illustrates the end-to-end architecture.
+
+```mermaid
+
+flowchart LR
+
+    %% SOURCE
+    A(["📁 Olist Dataset<br/>Raw CSV Files<br/>GitHub"])
+
+    %% INGESTION
+    subgraph S1["1. DATA INGESTION"]
+        direction TB
+        B["Azure Data Factory"]
+        B1["Manifest & File Tracking"]
+        B2["Incremental Data Loading"]
+        B --> B1 --> B2
+    end
+
+    %% STORAGE
+    subgraph S2["2. DATA LAKE"]
+        direction TB
+        C[("ADLS Gen2<br/>Bronze Layer<br/>Raw CSV + Metadata")]
+    end
+
+    %% TRANSFORMATION
+    subgraph S3["3. DATA PROCESSING"]
+        direction TB
+        D["Azure Databricks"]
+        E["Silver Layer<br/>Cleaning & Validation"]
+        F["Gold Layer<br/>Fact & Dimension Tables"]
+        G["Data Quality<br/>Checks"]
+        D --> E --> F --> G
+    end
+
+    %% SERVING
+    subgraph S4["4. DATA SERVING"]
+        direction TB
+        H[("Unity Catalog<br/>Delta Tables")]
+        I["Databricks SQL<br/>Warehouse"]
+        H --> I
+    end
+
+    %% VISUALIZATION
+    subgraph S5["5. BUSINESS INTELLIGENCE"]
+        direction TB
+        J["Power BI"]
+        K(["Sales Analytics<br/>Dashboard"])
+        J --> K
+    end
+
+    %% DATA FLOW
+    A --> B
+    B2 --> C
+    C --> D
+    G --> H
+    I --> J
+
+    %% STYLING
+    classDef source fill:#f1f5f9,stroke:#64748b,color:#0f172a,stroke-width:2px
+    classDef ingestion fill:#dbeafe,stroke:#2563eb,color:#1e3a8a,stroke-width:1.5px
+    classDef storage fill:#ccfbf1,stroke:#0d9488,color:#134e4a,stroke-width:2px
+    classDef processing fill:#ffedd5,stroke:#ea580c,color:#7c2d12,stroke-width:1.5px
+    classDef serving fill:#ede9fe,stroke:#7c3aed,color:#4c1d95,stroke-width:1.5px
+    classDef bi fill:#fef3c7,stroke:#d97706,color:#78350f,stroke-width:1.5px
+
+    class A source
+    class B,B1,B2 ingestion
+    class C storage
+    class D,E,F,G processing
+    class H,I serving
+    class J,K bi
+
+    style S1 fill:#eff6ff,stroke:#60a5fa,stroke-width:1.5px
+    style S2 fill:#f0fdfa,stroke:#2dd4bf,stroke-width:1.5px
+    style S3 fill:#fff7ed,stroke:#fb923c,stroke-width:1.5px
+    style S4 fill:#f5f3ff,stroke:#a78bfa,stroke-width:1.5px
+    style S5 fill:#fffbeb,stroke:#fbbf24,stroke-width:1.5px
+```
 
 The project follows a Medallion Architecture:
 
@@ -56,35 +155,35 @@ The project follows a Medallion Architecture:
 
 ### Data Ingestion
 
-- Azure Data Factory pipeline for source data ingestion.
+- Azure Data Factory pipeline for source data ingestion. [🔗](Evidence/ADF/pipeline_overview.png)
 - Parameterised and dynamic dataset configurations.
-- Manifest-driven incremental file ingestion using processed-file tracking.
-- Processed-file tracking to support incremental execution.
+- Manifest-driven incremental file ingestion using processed-file tracking.[🔗](Evidence/ADF/manifest_json.png)
+- Processed-file tracking to support incremental execution.[🔗](Evidence/ADF/processed_json.png)
 
 ### Bronze Layer
 
-- Ingestion of source datasets into the Bronze layer.
-- Addition of ingestion metadata.
+- Ingestion of source datasets into the Bronze layer.[🔗](Evidence/ADF/bronze_ingestion.png)
+- Addition of ingestion metadata.[🔗](Evidence/ADF/metadata_bronze.png)[🔗](Evidence/ADF/metadata_bronze_2.png)
 - Retention of raw ingested records for downstream processing.
 
 ### Silver Layer
 
-- Data cleansing and transformation using PySpark.
+- Data cleansing and transformation using PySpark.[🔗](Evidence/ADF/silver_transformations.png)
 - Null and business-rule validations.
 - Referential integrity checks across related datasets.
 - Invalid-record identification and quarantine handling.
-- Delta Lake MERGE operations for incremental updates.
+- Delta Lake MERGE operations for incremental updates.[🔗](Evidence/ADF/second_run_bronze.png)[🔗](Evidence/ADF/After_delta_merge.png)
 
 ### Gold Layer
 
 - Business-oriented analytical datasets.
-- Slowly Changing Dimension (SCD) Type 2 implementation for historical tracking.
-- Slowly Changing Dimension (SCD) Type 3 implementation for selected attribute changes.
+- Slowly Changing Dimension (SCD) Type 2 implementation for historical tracking.[🔗](Evidence/ADF/SCD_type_2.png)[🔗](Evidence/ADF/SCD_Type2_New.png)
+- Slowly Changing Dimension (SCD) Type 3 implementation for selected attribute changes.[🔗](Evidence/ADF/SCD_type3_exixtingupdate.png)[🔗](Evidence/ADF/SCDType3_new.png)
 - Analytical views for reporting.
 
 ### Reporting
 
-- Power BI dashboard for e-commerce sales analysis.
+- Power BI dashboard for e-commerce sales analysis.[🔗](Evidence/PowerBI/Sales_overview.png)[🔗](Evidence/PowerBI/Product_Seller_Analytics.png)[🔗](Evidence/PowerBI/Customer_Analytics.png)
 - Visualisation of sales and related business metrics using Gold-layer outputs.
 
 ## 6. Repository Structure
